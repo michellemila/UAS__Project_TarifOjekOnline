@@ -1,0 +1,123 @@
+{% extends "klasifikasi/base.html" %}
+{% load humanize %}
+{% block judul %}Evaluasi model{% endblock %}
+
+{% block isi %}
+<div class="page-head">
+  <h1 style="font-size:clamp(2rem,4vw,2.8rem)">Evaluasi model</h1>
+  <p>Model diuji pada data yang tidak dipakai saat belajar, supaya angkanya jujur.</p>
+</div>
+
+{% if not metrics %}
+<div class="panel"><p class="note note--warn">Berkas ml/metrics.json belum ada. Jalankan <code>python ml/train_model.py</code> dulu.</p></div>
+{% else %}
+<div class="grid-stat">
+  <div class="stat stat--hero"><b>{{ ringkas.uji|floatformat:1 }}%</b><span>akurasi data uji</span></div>
+  <div class="stat"><b>{{ ringkas.f1|floatformat:1 }}%</b><span>F1 rata-rata (macro)</span></div>
+  <div class="stat"><b>{{ metrics.data.n_latih|intcomma }}</b><span>data latih (80%)</span></div>
+  <div class="stat"><b>{{ metrics.data.n_uji|intcomma }}</b><span>data uji (20%)</span></div>
+</div>
+
+<div class="panel">
+  <h2>Cara membaca hasil</h2>
+  <p>Dari tiap 100 perjalanan di data uji, model menebak kategori yang benar pada sekitar {{ ringkas.uji|floatformat:0 }}. Menebak acak hanya mengena sekitar 33 dari 100. Akurasi latih ({{ ringkas.latih|floatformat:1 }}%) hampir sama dengan akurasi uji, jadi model tidak menghafal data.</p>
+</div>
+
+<div class="two">
+  <div class="panel">
+    <h2>Matriks konfusi</h2>
+    <p>Baris adalah kategori sebenarnya, kolom adalah tebakan model. Persen dihitung per baris.</p>
+    <div class="scroll-x">
+      <table class="cm">
+        <thead><tr><th></th>{% for k in metrics.hasil.kelas %}<th>Tebakan {{ k }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for baris in matriks %}
+          <tr>
+            <th class="rowh">Sebenarnya {{ baris.nama }}</th>
+            {% for c in baris.sel %}
+            <td class="{% if c.benar %}benar{% endif %}" style="background: rgba(31,122,104,{{ c.alfa }})">{{ c.n|intcomma }}<small>{{ c.persen|floatformat:0 }}%</small></td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Per kategori</h2>
+    <p>Precision: dari yang ditebak kategori ini, berapa yang benar. Recall: dari yang sebenarnya kategori ini, berapa yang tertangkap.</p>
+    <div class="scroll-x">
+      <table>
+        <thead><tr><th>Kategori</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Jumlah</th></tr></thead>
+        <tbody>
+          {% for r in laporan %}
+          <tr><td><span class="badge {{ r.css }}">{{ r.nama }}</span></td><td class="num">{{ r.precision|floatformat:1 }}%</td><td class="num">{{ r.recall|floatformat:1 }}%</td><td class="num">{{ r.f1|floatformat:1 }}%</td><td class="num">{{ r.support|intcomma }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="note note--warn">Kategori Sedang paling sulit ditebak karena letaknya di tengah, berbatasan dengan dua kategori lain.</p>
+  </div>
+</div>
+
+<div class="two">
+  <div class="panel">
+    <h2>Apa yang dipakai model</h2>
+    <p>Seberapa besar tiap masukan dipakai pohon keputusan saat menebak.</p>
+    <div class="bars">
+      {% for f in fitur %}
+      <div>
+        <div class="bar__top"><span>{{ f.nama }}</span><span>{{ f.persen|floatformat:1 }}%</span></div>
+        <div class="bar__track"><div class="bar__fill murah" style="width: {{ f.lebar }}%"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="note">Korelasi jarak dengan tarif {{ metrics.data.korelasi_jarak_tarif|floatformat:2 }}, rating driver dengan tarif {{ metrics.data.korelasi_rating_tarif|floatformat:2 }}. Pada dataset ini rating tidak membantu menebak kategori tarif.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Dibanding pembanding</h2>
+    <p>Akurasi pada data uji. Menambah rating atau mengganti ke model yang lebih rumit tidak menaikkan akurasi.</p>
+    <div class="bars">
+      {% for p in pembanding %}
+      <div>
+        <div class="bar__top"><span>{{ p.nama }}</span><span>{{ p.nilai|floatformat:1 }}%</span></div>
+        <div class="bar__track"><div class="bar__fill {% if p.utama %}sedang{% else %}mahal{% endif %}" style="width: {{ p.lebar }}%; {% if not p.utama %}opacity:.55{% endif %}"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Memilih kedalaman pohon</h2>
+  <p>Akurasi rata-rata cross-validation 5 lipatan pada data latih. Dipilih pohon paling sederhana yang hampir sama baik dengan yang terbaik, yaitu kedalaman {{ metrics.model.max_depth }}.</p>
+  <div class="scroll-x">
+    <table>
+      <thead><tr><th>Kedalaman</th><th class="num">Akurasi CV</th><th></th></tr></thead>
+      <tbody>
+        {% for c in cv %}
+        <tr><td>{{ c.depth }}{% if c.dipilih %} <span class="badge sedang">dipakai</span>{% endif %}</td><td class="num">{{ c.nilai|floatformat:1 }}%</td><td style="width:50%"><div class="bar__track" style="margin:0"><div class="bar__fill murah" style="width: {{ c.lebar }}%"></div></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Tabel uji kasus</h2>
+  <p>Contoh masukan dan jawaban model, berguna untuk menjelaskan perilaku model saat demo.</p>
+  <div class="scroll-x">
+    <table>
+      <thead><tr><th class="num">Jarak (km)</th><th class="num">Rating driver</th><th>Prediksi</th><th class="num">Keyakinan</th></tr></thead>
+      <tbody>
+        {% for u in metrics.uji_kasus %}
+        <tr><td class="num">{{ u.jarak|floatformat:1 }}</td><td class="num">{{ u.rating|floatformat:1 }}</td><td><span class="badge {{ u.kategori|lower }}">{{ u.kategori }}</span></td><td class="num">{{ u.keyakinan|floatformat:0 }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

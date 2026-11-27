@@ -1,0 +1,48 @@
+{% extends "klasifikasi/base.html" %}
+{% load humanize %}
+{% block judul %}Data dan metode{% endblock %}
+
+{% block isi %}
+<div class="page-head">
+  <h1 style="font-size:clamp(2rem,4vw,2.8rem)">Data dan metode</h1>
+  <p>Dari mana datanya, bagaimana disiapkan, dan apa yang belum bisa dilakukan aplikasi ini.</p>
+</div>
+
+<div class="panel">
+  <h2>Masalah yang diselesaikan</h2>
+  <p>Penumpang sulit tahu apakah tarif ojek online yang akan dibayar tergolong murah, sedang, atau mahal. Aplikasi ini menebak kategori tarif dari dua hal yang mudah diketahui: jarak perjalanan dan rating driver.</p>
+</div>
+
+<div class="two">
+  <div class="panel">
+    <h2>Dataset</h2>
+    {% if metrics %}
+    <dl class="meta">
+      <dt>Berkas</dt><dd>cab_trips_train.csv</dd>
+      <dt>Baris mentah</dt><dd>{{ metrics.data.baris_mentah|intcomma }}</dd>
+      <dt>Perjalanan selesai</dt><dd>{{ metrics.data.baris_selesai|intcomma }}</dd>
+      <dt>Dibatalkan (dibuang)</dt><dd>{{ metrics.data.baris_dibatalkan|intcomma }}</dd>
+      <dt>Rentang jarak</dt><dd>{{ metrics.data.jarak_min|floatformat:1 }} sampai {{ metrics.data.jarak_maks|floatformat:0 }} km</dd>
+      <dt>Rentang rating</dt><dd>{{ metrics.data.rating_min|floatformat:2 }} sampai {{ metrics.data.rating_maks|floatformat:2 }}</dd>
+    </dl>
+    {% endif %}
+    <p class="note">Sumber dan lisensi dataset dicantumkan di README.md. Kota di dataset adalah kota-kota India, jadi nilai tarif memakai satuan mata uang dataset.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Tahap pengolahan</h2>
+    <ol class="steps">
+      <li><span><b>Pilih perjalanan selesai.</b> Perjalanan batal tidak punya tarif, jadi dibuang.</span></li>
+      <li><span><b>Buat label.</b> Tarif dibagi tiga kelompok sama besar: Murah, Sedang, Mahal.</span></li>
+      <li><span><b>Pisah data.</b> 80% untuk belajar, 20% untuk menguji.</span></li>
+      <li><span><b>Latih Decision Tree.</b> Kedalaman dipilih dengan cross-validation di data latih.</span></li>
+      <li><span><b>Uji dan simpan.</b> Metrik dihitung di data uji, model disimpan ke berkas.</span></li>
+    </ol>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Keterbatasan</h2>
+  <p>Rating driver nyaris tidak berpengaruh pada tarif di dataset ini, jadi akurasi hanya sekitar dua pertiga dan datang dari jarak saja. Jenis kendaraan (bike, auto, sedan, dan lain-lain) sangat menentukan tarif tetapi tidak dipakai di versi ini. Label kategori bergantung pada pembagian tiga kelompok sama besar, bukan standar tarif resmi. Perjalanan sangat jauh (hingga ratusan km) tetap ada di data dan semuanya masuk Mahal.</p>
+</div>
+{% endblock %}

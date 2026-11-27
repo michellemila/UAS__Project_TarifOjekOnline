@@ -1,0 +1,56 @@
+{% extends "klasifikasi/base.html" %}
+{% block judul %}Riwayat prediksi{% endblock %}
+
+{% block isi %}
+<div class="page-head">
+  <h1 style="font-size:clamp(2rem,4vw,2.8rem)">Riwayat prediksi</h1>
+  <p>Setiap pengecekan, dari formulir maupun asisten AI, tersimpan di SQLite. Tambah, ubah, hapus, atau ekspor CSV lewat Django admin.</p>
+</div>
+
+<div class="filters">
+  <a href="{% url 'riwayat' %}" {% if not pilihan %}aria-current="true"{% endif %}>Semua ({{ total }})</a>
+  {% for f in filter %}
+  <a href="?kategori={{ f.nama }}" {% if pilihan == f.nama %}aria-current="true"{% endif %}>{{ f.nama }} ({{ f.n }})</a>
+  {% endfor %}
+  <a class="admin-link" href="/admin/klasifikasi/prediksi/">Kelola di Admin</a>
+</div>
+
+<div class="panel">
+  {% if page_obj.object_list %}
+  <div class="scroll-x">
+    <table>
+      <thead>
+        <tr><th>Waktu</th><th class="num">Jarak (km)</th><th class="num">Rating driver</th><th>Kategori</th><th class="num">Keyakinan</th><th>Asal</th></tr>
+      </thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr>
+          <td>{{ p.dibuat|date:"d M Y, H:i" }}</td>
+          <td class="num">{{ p.jarak_km|floatformat:1 }}</td>
+          <td class="num">{{ p.rating_driver|floatformat:1 }}</td>
+          <td><span class="badge {{ p.kategori|lower }}">{{ p.kategori }}</span></td>
+          <td class="num">
+            {% if p.kategori == "Murah" %}{{ p.prob_murah|floatformat:0 }}{% elif p.kategori == "Sedang" %}{{ p.prob_sedang|floatformat:0 }}{% else %}{{ p.prob_mahal|floatformat:0 }}{% endif %}%
+          </td>
+          <td>{{ p.get_sumber_display }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pager">
+    {% if page_obj.has_previous %}<a class="btn btn--ghost" href="?page={{ page_obj.previous_page_number }}{% if pilihan %}&kategori={{ pilihan }}{% endif %}">Sebelumnya</a>{% endif %}
+    <span>Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="btn btn--ghost" href="?page={{ page_obj.next_page_number }}{% if pilihan %}&kategori={{ pilihan }}{% endif %}">Berikutnya</a>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty">
+    <h3>{% if pilihan %}Belum ada hasil {{ pilihan }}{% else %}Belum ada prediksi{% endif %}</h3>
+    <p>{% if pilihan %}Pilih filter lain atau coba cek jarak yang berbeda.{% else %}Cek kategori tarif pertamamu, hasilnya akan muncul di sini.{% endif %}</p>
+    <a class="btn" href="{% url 'beranda' %}">Cek kategori tarif</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

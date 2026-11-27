@@ -1,0 +1,169 @@
+{
+  "data": {
+    "baris_mentah": 500000,
+    "trip_id_ganda": 1247,
+    "baris_selesai": 468671,
+    "baris_dibatalkan": 31329,
+    "n_latih": 374936,
+    "n_uji": 93735,
+    "jarak_min": 0.5,
+    "jarak_maks": 599.96,
+    "jarak_median": 6.31,
+    "rating_min": 2.28,
+    "rating_maks": 5.0,
+    "korelasi_jarak_tarif": 0.908,
+    "korelasi_rating_tarif": 0.0
+  },
+  "ambang": {
+    "batas_murah_sedang": 81.56,
+    "batas_sedang_mahal": 156.59
+  },
+  "model": {
+    "nama": "Decision Tree",
+    "max_depth": 4,
+    "seed": 42,
+    "fitur": [
+      "Distance_KM",
+      "Driver_Rating"
+    ],
+    "split": "80% latih : 20% uji (stratified)"
+  },
+  "cv_kedalaman": {
+    "2": 0.6398,
+    "3": 0.6444,
+    "4": 0.6502,
+    "5": 0.6505,
+    "6": 0.6504,
+    "7": 0.65,
+    "8": 0.6501
+  },
+  "hasil": {
+    "akurasi_uji": 0.6533,
+    "akurasi_latih": 0.6506,
+    "f1_macro": 0.6526,
+    "matriks": [
+      [
+        22424,
+        8019,
+        803
+      ],
+      [
+        8344,
+        15482,
+        7420
+      ],
+      [
+        768,
+        7142,
+        23333
+      ]
+    ],
+    "kelas": [
+      "Murah",
+      "Sedang",
+      "Mahal"
+    ],
+    "laporan": {
+      "Murah": {
+        "precision": 0.7111,
+        "recall": 0.7177,
+        "f1-score": 0.7143,
+        "support": 31246
+      },
+      "Sedang": {
+        "precision": 0.5052,
+        "recall": 0.4955,
+        "f1-score": 0.5003,
+        "support": 31246
+      },
+      "Mahal": {
+        "precision": 0.7394,
+        "recall": 0.7468,
+        "f1-score": 0.7431,
+        "support": 31243
+      }
+    }
+  },
+  "pembanding": {
+    "random_forest": 0.643,
+    "jarak_saja": 0.6533,
+    "tebakan_mayoritas": 0.3333
+  },
+  "kepentingan_fitur": {
+    "Distance_KM": 1.0,
+    "Driver_Rating": 0.0
+  },
+  "profil_kelas": {
+    "Murah": {
+      "n": 156231,
+      "tarif_min": 25.0,
+      "tarif_maks": 81.56,
+      "jarak_median": 3.1,
+      "rating_median": 4.3
+    },
+    "Sedang": {
+      "n": 156227,
+      "tarif_min": 81.57,
+      "tarif_maks": 156.59,
+      "jarak_median": 6.15,
+      "rating_median": 4.3
+    },
+    "Mahal": {
+      "n": 156213,
+      "tarif_min": 156.6,
+      "tarif_maks": 15000.0,
+      "jarak_median": 12.55,
+      "rating_median": 4.3
+    }
+  },
+  "uji_kasus": [
+    {
+      "jarak": 1.5,
+      "rating": 4.8,
+      "kategori": "Murah",
+      "keyakinan": 83.8
+    },
+    {
+      "jarak": 3,
+      "rating": 3.2,
+      "kategori": "Murah",
+      "keyakinan": 60.4
+    },
+    {
+      "jarak": 6,
+      "rating": 4.5,
+      "kategori": "Sedang",
+      "keyakinan": 52.3
+    },
+    {
+      "jarak": 9,
+      "rating": 4.0,
+      "kategori": "Mahal",
+      "keyakinan": 47.1
+    },
+    {
+      "jarak": 12,
+      "rating": 4.7,
+      "kategori": "Mahal",
+      "keyakinan": 64.5
+    },
+    {
+      "jarak": 20,
+      "rating": 4.4,
+      "kategori": "Mahal",
+      "keyakinan": 91.2
+    },
+    {
+      "jarak": 45,
+      "rating": 3.9,
+      "kategori": "Mahal",
+      "keyakinan": 99.8
+    },
+    {
+      "jarak": 120,
+      "rating": 4.6,
+      "kategori": "Mahal",
+      "keyakinan": 99.8
+    }
+  ]
+}

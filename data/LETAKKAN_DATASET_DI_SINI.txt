@@ -1,0 +1,3 @@
+Salin berkas cab_trips_train.csv ke folder ini (data/cab_trips_train.csv),
+lalu jalankan:  python ml/train_model.py
+(Berkas CSV ~78 MB, jadi tidak disertakan di ZIP. Cantumkan tautan sumbernya di README.md.)

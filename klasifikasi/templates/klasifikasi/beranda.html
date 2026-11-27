@@ -1,0 +1,157 @@
+{% extends "klasifikasi/base.html" %}
+{% block judul %}Cek tarif{% endblock %}
+
+{% block isi %}
+<div class="page-head">
+  {% include "klasifikasi/_route.html" %}
+  <h1>Cek Tarif Ojek Online</h1>
+  <p>Masukkan jarak dan rating driver, lalu dapatkan kategori tarif (murah, sedang, mahal) beserta saran dari asisten AI.</p>
+</div>
+
+<section class="kpis" aria-label="Ringkasan pengecekan">
+  <div class="kpi"><span class="kpi__icon"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg></span><div><span>Total pengecekan</span><b>{{ sb.total }}</b></div></div>
+  <div class="kpi kpi--murah"><span class="kpi__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span><div><span>Hasil Murah</span><b>{{ sb.murah }}</b></div></div>
+  <div class="kpi kpi--sedang"><span class="kpi__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></span><div><span>Hasil Sedang</span><b>{{ sb.sedang }}</b></div></div>
+  <div class="kpi kpi--mahal"><span class="kpi__icon"><svg class="ico" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div><span>Hasil Mahal</span><b>{{ sb.mahal }}</b></div></div>
+</section>
+
+<div class="dash">
+  <form class="card formcard" method="post" action="{% url 'beranda' %}" novalidate>
+    {% csrf_token %}
+    <div class="card__head">
+      <div class="card__title">
+        <span class="icon-sq"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M8 17h7l-2-8h-3M15 17l2-8h2M10 9H7"/></svg></span>
+        <div><h2>Uji Tarif Perjalanan</h2><p class="sub">Sesuaikan parameter atau pilih contoh cepat.</p></div>
+      </div>
+      <div class="ex-btns">
+        <button type="button" class="ex ex--murah" data-contoh data-jarak="2" data-rating="4.5"><svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Contoh Murah</button>
+        <button type="button" class="ex ex--mahal" data-contoh data-jarak="25" data-rating="4.5"><svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Contoh Mahal</button>
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+
+    <div class="param">
+      <div class="param__top">
+        <label class="param__label" for="id_jarak_km"><i><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></i>Jarak Perjalanan</label>
+        <span class="safe">Rentang: 0,5 – 600 km</span>
+      </div>
+      <div class="param__row">
+        <select data-preset="id_jarak_km" aria-label="Pilihan cepat jarak">
+          <option value="2">Dekat, antar gang (2 km)</option>
+          <option value="5">Sekitar kampus (5 km)</option>
+          <option value="8">Dalam kota (8 km)</option>
+          <option value="15">Lintas kecamatan (15 km)</option>
+          <option value="25">Jauh (25 km)</option>
+          <option value="50">Sangat jauh (50 km)</option>
+          <option value="">Isi sendiri</option>
+        </select>
+        {{ form.jarak_km }}<span class="unit">km</span>
+      </div>
+      {{ form.jarak_km.errors }}
+    </div>
+
+    <div class="param">
+      <div class="param__top">
+        <label class="param__label" for="id_rating_driver"><i><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></i>Rating Driver</label>
+        <span class="safe">Skala: 1 – 5</span>
+      </div>
+      <div class="param__row">
+        <select data-preset="id_rating_driver" aria-label="Pilihan cepat rating">
+          <option value="4.9">Sangat baik (4,9)</option>
+          <option value="4.5">Baik (4,5)</option>
+          <option value="4">Cukup (4,0)</option>
+          <option value="3.5">Kurang (3,5)</option>
+          <option value="3">Rendah (3,0)</option>
+          <option value="">Isi sendiri</option>
+        </select>
+        {{ form.rating_driver }}<span class="unit">/ 5</span>
+      </div>
+      {{ form.rating_driver.errors }}
+    </div>
+
+    <button class="btn" type="submit"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Cek Kategori & Analisis AI</button>
+  </form>
+
+  <section class="card resultcard {% if hasil %}kat-{{ hasil.kelas_css }}{% endif %}" id="hasil" aria-labelledby="judul-hasil">
+    <div class="card__head">
+      <div class="card__title">
+        <span class="icon-sq icon-sq--amber"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 17a10 10 0 1117.4 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.2"/></svg></span>
+        <div><h2 id="judul-hasil">Hasil &amp; Saran</h2><p class="sub">Status ML dan rekomendasi asisten AI.</p></div>
+      </div>
+    </div>
+
+    {% if hasil %}
+      <div class="hasil__kategori">{{ hasil.obj.kategori }}</div>
+      <p class="hasil__ringkas">Untuk jarak <b>{{ hasil.obj.jarak_km|floatformat:1 }} km</b> dengan driver berating <b>{{ hasil.obj.rating_driver|floatformat:1 }}</b>.</p>
+
+      <div class="meter">
+        <div class="meter__bar" aria-hidden="true"><div class="meter__seg murah"></div><div class="meter__seg sedang"></div><div class="meter__seg mahal"></div></div>
+        <div class="meter__pin" style="left: {{ hasil.penanda }}%" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M8 17h7l-2-8h-3M15 17l2-8h2M10 9H7"/></svg></div>
+        {% if metrics %}
+        <div class="meter__labels">
+          <span>Murah<br>sampai {{ metrics.ambang.batas_murah_sedang|floatformat:0 }}</span>
+          <span>Sedang<br>{{ metrics.ambang.batas_murah_sedang|floatformat:0 }} sampai {{ metrics.ambang.batas_sedang_mahal|floatformat:0 }}</span>
+          <span>Mahal<br>di atas {{ metrics.ambang.batas_sedang_mahal|floatformat:0 }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="conf">
+        <h3>Keyakinan Prediksi (ML)</h3>
+        <div class="bars">
+          {% for p in hasil.peluang %}
+          <div>
+            <div class="bar__top"><span>{{ p.nama }}</span><span>{{ p.nilai|floatformat:0 }}%</span></div>
+            <div class="bar__track"><div class="bar__fill {{ p.css }}" style="width: {{ p.lebar }}%"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if hasil.perbatasan %}
+      <p class="note note--warn">Model kurang yakin ({{ hasil.keyakinan|floatformat:0 }}%). Jarak ini ada di perbatasan dua kategori, jadi hasil bisa meleset.</p>
+      {% endif %}
+      {% if rating_tak_berpengaruh %}
+      <p class="note">Pada data ini rating driver hampir tidak memengaruhi tarif (korelasi {{ metrics.data.korelasi_rating_tarif|floatformat:2 }}), jadi kategori ditentukan hampir sepenuhnya oleh jarak.</p>
+      {% endif %}
+      <div class="saran">
+        <h3><svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Saran Asisten AI</h3>
+        <p>{{ hasil.saran }}</p>
+        <button type="button" class="chip" data-tanya="Kenapa hasilnya {{ hasil.obj.kategori }} untuk {{ hasil.obj.jarak_km|floatformat:1 }} km?">Tanya asisten soal hasil ini</button>
+      </div>
+      <p class="note">Angka tarif mengikuti satuan mata uang pada dataset. Hasil ini perkiraan, bukan tarif resmi aplikasi mana pun.</p>
+    {% else %}
+      <div class="placeholder">
+        <span class="pill">Menunggu pengecekan</span>
+        <p>Kategori akan tampil sebagai <b style="color:var(--murah)">Murah</b>, <b style="color:var(--sedang)">Sedang</b>, atau <b style="color:var(--mahal)">Mahal</b> setelah kamu menekan tombol cek.</p>
+      </div>
+      <div class="conf">
+        <h3>Keyakinan Prediksi (ML)</h3>
+        <div class="bars">
+          <div><div class="bar__top"><span>Murah</span><span>-</span></div><div class="bar__track"></div></div>
+          <div><div class="bar__top"><span>Sedang</span><span>-</span></div><div class="bar__track"></div></div>
+          <div><div class="bar__top"><span>Mahal</span><span>-</span></div><div class="bar__track"></div></div>
+        </div>
+      </div>
+      <div class="saran">
+        <h3><svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Saran Asisten AI</h3>
+        <p>Saran dan langkah menyikapi tarif akan tampil di sini setelah pengecekan selesai.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+{% if metrics %}
+<section class="section" aria-labelledby="judul-ambang">
+  <h2 id="judul-ambang" style="font-size:1.5rem">Cara kategori ditentukan</h2>
+  <div class="ambang">
+    <div class="ambang__item murah"><strong>Murah</strong><span>tarif sampai {{ metrics.ambang.batas_murah_sedang|floatformat:2 }}</span></div>
+    <div class="ambang__item sedang"><strong>Sedang</strong><span>tarif {{ metrics.ambang.batas_murah_sedang|floatformat:2 }} sampai {{ metrics.ambang.batas_sedang_mahal|floatformat:2 }}</span></div>
+    <div class="ambang__item mahal"><strong>Mahal</strong><span>tarif di atas {{ metrics.ambang.batas_sedang_mahal|floatformat:2 }}</span></div>
+  </div>
+</section>
+{% else %}
+<section class="section"><p class="note note--warn">Berkas ml/metrics.json belum ada. Jalankan <code>python ml/train_model.py</code> dulu.</p></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% load md %}
+<div class="chat" data-chat data-url="{% url 'asisten_kirim' %}">
+  <div class="chat__log" data-log aria-live="polite">
+    <div class="msg msg--bot">Halo! Aku asisten AI TarifOjol. Ketik jarak perjalananmu, contoh <strong>"tarif 8 km rating 4,5"</strong>, atau tanya apa saja soal model ini.</div>
+    {% for c in percakapan %}
+    <div class="msg msg--user">{{ c.pesan }}</div>
+    <div class="msg msg--bot">{{ c.jawaban|md }}</div>
+    {% endfor %}
+  </div>
+  <div class="chat__chips" data-chips>
+    <button type="button" class="chip" data-saran>Tarif 8 km rating 4,5 itu murah?</button>
+    <button type="button" class="chip" data-saran>Bandingkan 3 km dan 15 km</button>
+    <button type="button" class="chip" data-saran>Apa arti Murah, Sedang, Mahal?</button>
+    <button type="button" class="chip" data-saran>Seberapa akurat modelnya?</button>
+    <button type="button" class="chip" data-saran>Kenapa rating tidak berpengaruh?</button>
+  </div>
+  <form class="chat__form" data-form autocomplete="off">
+    <input type="text" name="pesan" maxlength="500" placeholder="Tulis pertanyaan atau jarak perjalanan..." aria-label="Pesan untuk asisten" required>
+    <button type="submit" aria-label="Kirim"><svg class="ico" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
+  </form>
+</div>

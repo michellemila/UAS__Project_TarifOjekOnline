@@ -1,0 +1,21 @@
+{% extends "klasifikasi/base.html" %}
+{% block judul %}Asisten AI{% endblock %}
+
+{% block isi %}
+<div class="page-head">
+  {% include "klasifikasi/_route.html" %}
+  <h1>Ngobrol dengan <span class="grad-text">Asisten AI</span></h1>
+  <p>Tanya kategori tarif dengan bahasa sehari-hari. Setiap hasil prediksi dari chat ikut tersimpan di database dan bisa dikelola di Django admin.</p>
+</div>
+
+<div class="chatpage">
+  <aside class="tips">
+    <div class="panel"><h3>Coba tulis</h3><p>"cek 12 km rating 4,2" atau "bandingkan 3 km dan 20 km".</p></div>
+    <div class="panel"><h3>Bisa menjawab</h3><p>Arti kategori, akurasi model, pengaruh rating, asal data, metode, dan statistik riwayatmu.</p></div>
+    <div class="panel"><h3>Ubah jawaban asisten</h3><p>Buka <a href="/admin/klasifikasi/pengetahuanasisten/">Admin → Pengetahuan asisten</a> untuk menambah atau mengedit jawaban tanpa mengubah kode.</p></div>
+  </aside>
+  <div class="chatbox">
+    {% include "klasifikasi/_chat.html" %}
+  </div>
+</div>
+{% endblock %}
